@@ -26,6 +26,7 @@ abbr -a remove sudo pacman -R
 abbr -a upd sudo pacman -Syu
 
 # git actions
+abbr -a ga git add
 abbr -a gaa git add --all
 abbr -a gca git commit -am
 abbr -a gcm git commit -m
