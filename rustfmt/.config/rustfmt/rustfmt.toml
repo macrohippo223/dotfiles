@@ -1,0 +1,10 @@
+tab_spaces = 2
+max_width = 100
+
+# Use block formatting instead of visual alignment for cleaner 2-space nesting
+indent_style = "Block"
+use_small_heuristics = "Max"
+
+# Group imports cleanly
+imports_granularity = "Crate"
+group_imports = "StdExternalCrate"
