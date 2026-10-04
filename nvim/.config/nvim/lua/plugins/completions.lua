@@ -4,6 +4,13 @@ return {
 		config = function()
 			require("cmp").setup({
 				sources = {
+					{
+						name = "nvim_lsp",
+						-- Filter out generic 'Text' suggestions (Kind item 1)
+						entry_filter = function(entry)
+							return require("cmp.types").lsp.CompletionItemKind[entry:get_kind()] ~= "Text"
+						end,
+					},
 					{ name = "nvim_lsp" },
 					{ name = "luasnip" },
 					{ name = "buffer" },
@@ -35,16 +42,12 @@ return {
 			}
 
 			cmp.setup({
+				performance = {
+					max_view_entries = 15, -- Only shows the top 15 matches at a time
+				},
 				snippet = {
 					expand = function(args)
-						vim.fn["vsnip#anonymous"](args.body)
 						require("luasnip").lsp_expand(args.body)
-
-						-- For `mini.snippets` users:
-						-- local insert = MiniSnippets.config.expand.insert or MiniSnippets.default_insert
-						-- insert({ body = args.body }) -- Insert at cursor
-						-- cmp.resubscribe({ "TextChangedI", "TextChangedP" })
-						-- require("cmp.config").set_onetime({ sources = {} })
 					end,
 				},
 				window = {
