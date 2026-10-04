@@ -63,16 +63,90 @@ return {
 
 			vim.lsp.config("ruff", {
 				capabilities = capabilities,
-				on_attach = function(client, bufnr)
+				on_attach = function(client)
 					if client.name == "ruff" then
 						client.server_capabilities.hoverProvider = false
 					end
 				end,
 			})
 
-			vim.lsp.config("rust_analyzer", { capabilities = capabilities })
-			vim.lsp.config("gopls", { capabilities = capabilities })
-			vim.lsp.config("ts_ls", { capabilities = capabilities })
+			vim.lsp.config("rust_analyzer", {
+				capabilities = capabilities,
+			}, {
+				settings = {
+					-- 1. Use Clippy for real-time linting suggestions instead of standard 'cargo check'
+					checkOnSave = {
+						command = "clippy",
+					},
+
+					-- 2. Clean up complete imports aggressively
+					imports = {
+						granularity = {
+							group = "module",
+						},
+						prefix = "self",
+					},
+
+					-- 3. Supercharge inline type suggestions (Inlay Hints)
+					inlayHints = {
+						bindingModeHints = { enabled = true },
+						closureReturnTypeHints = { enable = "always" },
+						lifetimeElisionHints = { enable = "always", useParameterNames = true },
+						parameterHints = { enabled = true },
+						typeHints = { enable = true },
+					},
+
+					-- 4. Speed up compilation suggestions inside workspace trees
+					cargo = {
+						buildScripts = {
+							enable = true,
+						},
+					},
+					procMacro = {
+						enable = true,
+					},
+				},
+			})
+
+			vim.lsp.config("gopls", {
+				capabilities = capabilities,
+			}, {
+				settings = {
+					-- 1. Show suggestions from packages you haven't explicitly imported yet
+					completeUnimported = true,
+
+					-- 2. Automatically insert placeholder arguments when completing a function
+					usePlaceholders = true,
+
+					-- 3. Run strict code formatting (requires gofumpt binary installed)
+					gofumpt = true,
+
+					-- 4. Enable powerful static analysis and look for unused parameters
+					analyses = {
+						unusedparams = true,
+						shadow = true,
+					},
+
+					-- 5. Enable advanced visual code actions directly in the file
+					codelenses = {
+						generate = true,
+						gc_details = true, -- Shows optimization/escape analysis notes
+						run_govulncheck = true, -- Flags known security vulnerabilities
+						tidy = true,
+					},
+				},
+			})
+
+			vim.lsp.config("ts_ls", { capabilities = capabilities }, {
+				settings = {
+					typescript = {
+						suggest = {
+							autoImports = false, -- Stops LSP from suggesting every npm package word
+						},
+					},
+				},
+			})
+
 			vim.lsp.config("html", { capabilities = capabilities })
 			vim.lsp.config("cssls", { capabilities = capabilities })
 			vim.lsp.config("jsonls", { capabilities = capabilities })
