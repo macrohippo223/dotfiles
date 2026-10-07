@@ -108,3 +108,10 @@ if command -q tmuxifier
 end
 # <<<<< tmuxifier end
 
+# >>>>>>>>>>>>> GO path initialization
+# Set the new Go path to a hidden directory
+set -x GOPATH $HOME/.local/share/go
+
+# Add the Go bin directory to your PATH if it isn't already there
+fish_add_path $GOPATH/bin
+# <<<<<<<<<<<<< END GO path init
