@@ -181,6 +181,9 @@ return {
 
 			vim.lsp.config("oxlint", {
 				capabilities = capabilities,
+				cmd = { "oxlint", "--lsp" },
+				filetypes = { "javascript", "typescript", "tsx" },
+				root_markers = { "package.json", ".git", ".oxlintrc.json" },
 			})
 
 			vim.lsp.config("taplo", {
