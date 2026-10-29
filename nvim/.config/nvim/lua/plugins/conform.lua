@@ -1,24 +1,44 @@
 return {
 	"stevearc/conform.nvim",
-	config = function()
-		require("conform").setup({
-			formatters_by_ft = {
-				lua = { "stylua" },
-				-- python = { "isort", "black" },
-				go = { "goimports" },
-				rust = { "rustfmt", lsp_format = "fallback" },
-				javascript = { "prettierd", "prettier", stop_after_first = true },
-			},
-			format_on_save = {
-				timeout_ms = 500,
-				lsp_format = "fallback",
-			},
-		})
-		vim.api.nvim_create_autocmd("BufWritePre", {
-			pattern = "*",
-			callback = function(args)
-				require("conform").format({ bufnr = args.buf })
+	event = { "BufWritePre" },
+	cmd = { "ConformInfo" },
+
+	keys = {
+		{
+			"<leader>gf",
+			function()
+				require("conform").format({ async = true, lsp_format = "fallback" })
 			end,
-		})
-	end,
+			mode = "n",
+			desc = "Format buffer",
+		},
+	},
+
+	opts = {
+		formatters_by_ft = {
+			lua = { "stylua" },
+
+			javascript = { "oxfmt" },
+			javascriptreact = { "oxfmt" },
+			typescript = { "oxfmt" },
+			typescriptreact = { "oxfmt" },
+			json = { "oxfmt" },
+			html = { "oxfmt" },
+			css = { "oxfmt" },
+			yaml = { "oxfmt" },
+
+			toml = { "taplo" },
+
+			python = { "ruff_format" },
+
+			-- go = { }, -- No need to mention anything else here, even gopls. lsp_formaat fallback will use gopls for formatting
+
+			rust = { "rustfmt" },
+		},
+
+		format_on_save = {
+			timeout_ms = 500,
+			lsp_format = "fallback",
+		},
+	},
 }

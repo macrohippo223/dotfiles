@@ -2,34 +2,55 @@ return {
 	"nvimtools/none-ls.nvim",
 	config = function()
 		local null_ls = require("null-ls")
+		local methods = null_ls.methods
+
+		-- Custom Oxfmt formatter
+		local oxfmt = {
+			name = "oxfmt",
+			method = methods.FORMATTING,
+			filetypes = {
+				"html",
+				"css",
+				"javascript",
+				"javascriptreact",
+				"typescript",
+				"typescriptreact",
+				"json",
+				"vue",
+				"yaml",
+			},
+			generator = null_ls.formatter({
+				command = "oxfmt",
+				args = { "--stdin-filepath", "$FILENAME" },
+				to_stdin = true,
+			}),
+		}
 
 		null_ls.setup({
 			sources = {
+				-- Lua
 				null_ls.builtins.formatting.stylua,
-				null_ls.builtins.completion.spell,
-				-- python formatting
-				-- null_ls.builtins.formatting.black,
-				-- null_ls.builtins.formatting.isort,
-				-- HTML, CSS, JS, TS
-				--null_ls.builtins.diagnostics.eslint_d,
-				--null_ls.builtins.formatting.eslint_d,
-				null_ls.builtins.formatting.prettier.with({
-					filetypes = {
-						"html",
-						"css",
-						"json",
-						"javascript",
-						"javascriptreact",
-						"typescript",
-						"typescriptreact",
-					},
-				}),
+
+				-- JavaScript / TypeScript / HTML / CSS / YAML
+				oxfmt,
+
+				-- Python (Ruff)
+				null_ls.builtins.formatting.ruff_format,
+
 				-- Go
 				null_ls.builtins.formatting.gofmt,
-				null_ls.builtins.formatting.goimports,
-				-- rust - rust_analyzer automatically manages, done under lsp-config.lua
+
+				-- Rust
+				null_ls.builtins.formatting.rustfmt,
 			},
 		})
-		vim.keymap.set("n", "<leader>gf", vim.lsp.buf.format, {})
+
+		vim.keymap.set("n", "<leader>gf", function()
+			vim.lsp.buf.format({
+				filter = function(client)
+					return client.name == "null-ls"
+				end,
+			})
+		end, { desc = "Format buffer" })
 	end,
 }

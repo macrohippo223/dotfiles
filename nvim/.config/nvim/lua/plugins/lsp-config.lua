@@ -17,14 +17,13 @@ return {
 			require("mason-lspconfig").setup({
 				ensure_installed = {
 					"lua_ls",
-					"rust_analyzer",
-					"ts_ls",
 					"pyright",
 					"ruff",
+					"rust_analyzer",
 					"gopls",
-					"html",
-					"cssls",
-					"jsonls",
+					"golangci_lint_ls",
+					"oxlint",
+					"taplo",
 				},
 			})
 		end,
@@ -64,9 +63,8 @@ return {
 			vim.lsp.config("ruff", {
 				capabilities = capabilities,
 				on_attach = function(client)
-					if client.name == "ruff" then
-						client.server_capabilities.hoverProvider = false
-					end
+					-- Disable Ruff's hover provider in favor of Pyright's superior documentation hover
+					client.server_capabilities.hoverProvider = false
 				end,
 			})
 
@@ -134,32 +132,70 @@ return {
 						run_govulncheck = true, -- Flags known security vulnerabilities
 						tidy = true,
 					},
+
+					-- 6. Disable advanced project-wide linting natively, golangci-lint already includes staticcheck
+					staticcheck = false,
 				},
 			})
 
-			vim.lsp.config("ts_ls", { capabilities = capabilities }, {
-				settings = {
-					typescript = {
-						suggest = {
-							autoImports = false, -- Stops LSP from suggesting every npm package word
-						},
-					},
+			vim.lsp.config("golangci_lint_ls", {
+				capabilities = capabilities,
+				filetypes = { "go", "gomod" },
+				init_options = {
+					-- Passes the correct execution command to the language server
+					command = { "golangci-lint", "run", "--out-format", "json", "--issues-exit-code=1" },
 				},
 			})
 
-			vim.lsp.config("html", { capabilities = capabilities })
-			vim.lsp.config("cssls", { capabilities = capabilities })
-			vim.lsp.config("jsonls", { capabilities = capabilities })
+			-- *.go files Import organization; no need of goimports
+			vim.api.nvim_create_autocmd("BufWritePre", {
+				pattern = "*.go",
+				callback = function()
+					local clients = vim.lsp.get_clients({
+						bufnr = 0,
+						name = "gopls",
+					})
+
+					if #clients == 0 then
+						return
+					end
+
+					-- Synchronously request gopls to organize imports
+					local params = vim.lsp.util.make_range_params(nil, clients[1].offset_encoding)
+					params.context = { only = { "source.organizeImports" } }
+
+					local result = vim.lsp.buf_request_sync(0, "textDocument/codeAction", params, 1000)
+
+					for _, res in pairs(result or {}) do
+						for _, r in pairs(res.result or {}) do
+							if r.edit then
+								vim.lsp.util.apply_workspace_edit(r.edit, "utf-8")
+							end
+						end
+					end
+
+					-- Synchronously request gopls to format the code
+					vim.lsp.buf.format({ async = false })
+				end,
+			})
+
+			vim.lsp.config("oxlint", {
+				capabilities = capabilities,
+			})
+
+			vim.lsp.config("taplo", {
+				capabilities = capabilities,
+			})
 
 			vim.lsp.enable({
 				"lua_ls",
 				"pyright",
+				"ruff",
 				"rust_analyzer",
 				"gopls",
-				"ts_ls",
-				"html",
-				"cssls",
-				"jsonls",
+				"golangci_lint_ls",
+				"oxlint",
+				"taplo",
 			})
 
 			vim.api.nvim_create_autocmd("LspAttach", {
@@ -194,6 +230,7 @@ return {
 					vim.keymap.set("n", "<leader>f", vim.lsp.buf.format, opts)
 				end,
 			})
+
 			vim.keymap.set("n", "<leader>li", function()
 				vim.print(vim.tbl_map(function(client)
 					return client.name

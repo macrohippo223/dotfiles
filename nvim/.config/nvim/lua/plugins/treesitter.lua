@@ -6,22 +6,33 @@ return {
 		config = function()
 			require("nvim-treesitter").install({
 				"lua",
+				"python",
 				"javascript",
 				"typescript",
 				"tsx",
-				"rust",
 				"html",
 				"css",
-				"go",
-				"python",
 				"json",
-				"bash",
+				"go",
+				"rust",
 				"toml",
+				"bash",
 				"fish",
 			})
 
-			vim.treesitter.start()
-			vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+			vim.api.nvim_create_autocmd("FileType", {
+				callback = function(args)
+					local ft = vim.bo[args.buf].filetype
+
+					if ft == "gitignore" then
+						vim.treesitter.stop(args.buf)
+						return
+					end
+
+					pcall(vim.treesitter.start, args.buf)
+					vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+				end,
+			})
 		end,
 	},
 }
