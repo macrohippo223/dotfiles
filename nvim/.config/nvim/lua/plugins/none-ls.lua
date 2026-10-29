@@ -34,14 +34,14 @@ return {
 				-- JavaScript / TypeScript / HTML / CSS / YAML
 				oxfmt,
 
-				-- Python (Ruff)
-				null_ls.builtins.formatting.ruff_format,
+				-- disable Python (Ruff) formatters here since conform runs it too
+				-- null_ls.builtins.formatting.ruff_format,
 
 				-- Go
 				null_ls.builtins.formatting.gofmt,
 
-				-- Rust
-				null_ls.builtins.formatting.rustfmt,
+				-- disable Rust formatters here since conform runs it too
+				-- null_ls.builtins.formatting.rustfmt,
 			},
 		})
 
