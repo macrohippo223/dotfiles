@@ -28,9 +28,18 @@ return {
 	},
 	{
 		"hrsh7th/nvim-cmp",
+		dependencies = {
+			"hrsh7th/cmp-nvim-lsp",
+			"hrsh7th/cmp-buffer",
+			"hrsh7th/cmp-path",
+			"L3MON4D3/LuaSnip",
+			"saadparwaiz1/cmp_luasnip",
+			"rafamadriz/friendly-snippets",
+		},
 		config = function()
 			local cmp = require("cmp")
 			local types = require("cmp.types")
+
 			require("luasnip.loaders.from_vscode").lazy_load()
 
 			local kind_priority = {
@@ -44,6 +53,9 @@ return {
 			cmp.setup({
 				performance = {
 					max_view_entries = 15, -- Only shows the top 15 matches at a time
+				},
+				completion = {
+					keyword_length = 1,
 				},
 				snippet = {
 					expand = function(args)
@@ -68,12 +80,36 @@ return {
 					["<CR>"] = cmp.mapping.confirm({ select = true }),
 				}),
 				sources = cmp.config.sources({
-					{ name = "nvim_lsp", priority = 1000 },
-					{ name = "luasnip", priority = 700 },
+					{
+						name = "nvim_lsp",
+						priority = 1000,
+						entry_filter = function(entry)
+							local kind = entry:get_kind()
+							return kind ~= require("cmp.types").lsp.CompletionItemKind.Text
+						end,
+					},
+					{
+						name = "luasnip",
+						priority = 750,
+					},
+					{
+						name = "path",
+						priority = 500,
+					},
 				}, {
-					{ name = "buffer", priority = 500 },
+					{
+						name = "buffer",
+						priority = 250,
+						keyword_length = 2,
+						option = {
+							get_bufnrs = function()
+								return { vim.api.nvim_get_current_buf() }
+							end,
+						},
+					},
 				}),
 				sorting = {
+					priority_weight = 2,
 					comparators = {
 						-- 1. First, sort by your custom kind priority
 						function(entry1, entry2)
