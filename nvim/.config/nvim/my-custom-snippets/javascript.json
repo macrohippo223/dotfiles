@@ -1,0 +1,22 @@
+{
+  "Print to console": {
+    "prefix": "clg",
+    "body": ["console.log($1);"],
+    "description": "Log output to console"
+  },
+  "Named Arrow Function": {
+    "prefix": "nfn",
+    "body": ["const ${1:name} = (${2:params}) => {", "\t$0", "};"],
+    "description": "Create a named arrow function"
+  },
+  "Labeled Console Log": {
+    "prefix": "clo",
+    "body": ["console.log('${1:variable}: ', ${1:variable});"],
+    "description": "Log variable with string prefix"
+  },
+  "Try Catch Block": {
+    "prefix": "tc",
+    "body": ["try {", "\t$1", "} catch (${2:error}) {", "\t$0", "}"],
+    "description": "Try catch runtime block"
+  }
+}
