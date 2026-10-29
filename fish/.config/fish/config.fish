@@ -115,3 +115,6 @@ set -x GOPATH $HOME/.local/share/go
 # Add the Go bin directory to your PATH if it isn't already there
 fish_add_path $GOPATH/bin
 # <<<<<<<<<<<<< END GO path init
+
+# add Vite+ env var and command availability
+source "/home/pruth/.config/vite-plus/env.fish"
