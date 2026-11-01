@@ -118,3 +118,7 @@ fish_add_path $GOPATH/bin
 
 # add Vite+ env var and command availability
 source "/home/pruth/.config/vite-plus/env.fish"
+
+# add Cargo to my path to indetify and use cargo built exe as CLI app/tool
+fish_add_path ~/.cargo/bin
+
